@@ -2,13 +2,12 @@
 
 import { Readable } from "stream";
 
-import { methods, headers, contentTypes, statusCodes, requestUtilities } from "necessary";
-
-import { END, DATA, EMPTY_STRING } from "../constants";
+import { methods, headers, contentTypes, statusCodes, requestUtilities, responseUtilities } from "necessary";
 
 const { POST_METHOD } = methods,
-      { createRequest } = requestUtilities,
+			{ createRequest } = requestUtilities,
       { OK_200_STATUS_CODE } = statusCodes,
+			{ contentFromResponse } = responseUtilities,
       { ACCEPT_HEADER, CONTENT_TYPE_HEADER } = headers,
       { APPLICATION_JSON_CHARSET_UTF_8_CONTENT_TYPE } = contentTypes;
 
@@ -44,9 +43,7 @@ export function post(host, uri, query, json, callback) {
 						let json = null;
 
 						try {
-							const jsonString = content;	///
-
-							json = JSON.parse(jsonString);
+							json = JSON.parse(content);
 						} catch (error) {}	///
 
 						callback(json);
@@ -60,15 +57,3 @@ export function post(host, uri, query, json, callback) {
 export default {
 	post
 };
-
-function contentFromResponse(response, callback) {
-	let content = EMPTY_STRING;
-
-	response.on(DATA, (data) => {
-		content += data;
-	});
-
-	response.on(END, () => {
-		callback(content);
-	});
-}
